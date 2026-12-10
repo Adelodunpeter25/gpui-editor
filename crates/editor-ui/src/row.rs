@@ -333,7 +333,23 @@ pub(crate) fn render_line(
                                 .text_color(rgb(0xcdd6f4))
                                 .text_size(px(13.0))
                                 .line_height(px(13.0))
-                                .child("+"),
+                                .child("+")
+                                // The chip overflows the gutter's bounds, so the
+                                // gutter's handler never sees clicks on its outer
+                                // half; start the drag here and stop the click
+                                // reaching the row's caret-placement handler.
+                                .on_mouse_down(MouseButton::Left, {
+                                    let drag = interaction.comment_drag.clone();
+                                    let hover = interaction.comment_hover_row.clone();
+                                    let selecting = interaction.selecting.clone();
+                                    move |_event, window, cx| {
+                                        cx.stop_propagation();
+                                        selecting.set(false);
+                                        hover.set(Some(row));
+                                        drag.set(Some(row));
+                                        window.refresh();
+                                    }
+                                }),
                         )
                     },
                 )

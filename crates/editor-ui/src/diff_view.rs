@@ -486,7 +486,15 @@ fn render_diff_line(
             })
             .flex()
             .flex_row()
-            .when(comment.plus, |el| {
+            .when(comment.plus && comment.enabled, |el| {
+                let hover = comment.hover.clone().expect("hover handle when enabled");
+                let drag = comment.drag.clone().expect("drag handle when enabled");
+                let row_ix = comment.row;
+                let side = if line_kind == diff::DiffLineKind::Removed {
+                    DiffSide::Old
+                } else {
+                    DiffSide::New
+                };
                 el.child(
                     div()
                         .absolute()
@@ -505,7 +513,15 @@ fn render_diff_line(
                         .text_color(rgb(0xcdd6f4))
                         .text_size(px(13.0))
                         .line_height(px(13.0))
-                        .child("+"),
+                        .child("+")
+                        // The chip overflows the gutter's bounds, so the
+                        // gutter's handler misses clicks on its outer half.
+                        .on_mouse_down(MouseButton::Left, move |_e, window, cx| {
+                            cx.stop_propagation();
+                            hover.set(Some(row_ix));
+                            drag.set(Some((side, row_ix)));
+                            window.refresh();
+                        }),
                 )
             })
             .when(comment.enabled, |el| {
