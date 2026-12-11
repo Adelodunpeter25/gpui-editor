@@ -659,6 +659,12 @@ impl Render for DiffView {
             }
         };
         let visual_rows = overlay_layout.total_rows;
+        // Nothing measured yet (first frame): size to content so rows paint now.
+        let list_height = if list_height > px(0.) {
+            list_height
+        } else {
+            font.line_height * visual_rows as f32
+        };
         drop(wrap_cache);
 
         let comment_enabled = self.comment_handler.is_some();

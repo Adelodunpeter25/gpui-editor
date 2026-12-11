@@ -89,6 +89,12 @@ impl Render for EditorView {
             *self.wrap_cache.borrow_mut() = rebuilt;
         }
         let visual_row_count = self.wrap_cache.borrow().visual_row_count();
+        // Nothing measured yet (first frame): size to content so rows paint now.
+        let list_height = if list_height > px(0.) {
+            list_height
+        } else {
+            font.line_height * visual_row_count as f32
+        };
 
         let content_x = window.rem_size() * CONTENT_X_REM;
         // H-scroll shares the list's one scroll handle/hitbox: gpui dispatches
