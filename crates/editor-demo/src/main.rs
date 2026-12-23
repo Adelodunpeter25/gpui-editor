@@ -385,7 +385,7 @@ fn main() {
         ]);
         editor_ui::init(cx);
 
-        cx.open_window(
+        let window = cx.open_window(
             WindowOptions {
                 titlebar: Some(TitlebarOptions {
                     title: Some("GPUI Editor".into()),
@@ -408,8 +408,11 @@ fn main() {
                 window.focus(&handle, cx);
                 app
             },
-        )
-        .expect("failed to open window");
+        );
+        cx.spawn(async move |_| {
+            window.await.expect("failed to open window");
+        })
+        .detach();
 
         cx.activate(true);
     });
